@@ -11,7 +11,7 @@ import (
 	"strings"
 	"time"
 
-	"gtm-mcp-server/auth/serviceauth"
+	"github.com/notSet-rawData/gtm-mcp/auth/serviceauth"
 )
 
 type Server struct {

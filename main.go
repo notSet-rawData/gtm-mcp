@@ -14,15 +14,16 @@ import (
 	"net/http"
 	"os"
 	"os/signal"
+	"path/filepath"
 	"syscall"
 	"time"
 
-	"gtm-mcp-server/auth"
-	"gtm-mcp-server/auth/serviceauth"
-	"gtm-mcp-server/config"
-	"gtm-mcp-server/gtm"
-	"gtm-mcp-server/middleware"
-	"gtm-mcp-server/store"
+	"github.com/notSet-rawData/gtm-mcp/auth"
+	"github.com/notSet-rawData/gtm-mcp/auth/serviceauth"
+	"github.com/notSet-rawData/gtm-mcp/config"
+	"github.com/notSet-rawData/gtm-mcp/gtm"
+	"github.com/notSet-rawData/gtm-mcp/middleware"
+	"github.com/notSet-rawData/gtm-mcp/store"
 
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 	_ "modernc.org/sqlite"
@@ -34,6 +35,10 @@ var mcpLogoPNG []byte
 const (
 	serverName    = "gtm-mcp-server"
 	serverVersion = "1.0.0"
+
+	// tokenDBPath is relative to the working directory. The directory is created
+	// on startup, so running the binary from any folder just works.
+	tokenDBPath = "data/gtm-tokens.db"
 )
 
 func main() {
@@ -55,7 +60,7 @@ func main() {
 		slog.SetDefault(logger)
 	}
 
-	stdioMode := flag.Bool("stdio", false, "Run in stdio mode (no HTTP server, no auth required)")
+	stdioMode := flag.Bool("stdio", false, "Run in stdio mode (no HTTP server; credentials come from GTM_SA_KEY_FILE or GTM_SA_KEY_JSON)")
 	flag.Parse()
 
 	logoDataURI := "data:image/png;base64," + base64.StdEncoding.EncodeToString(mcpLogoPNG)
@@ -122,7 +127,11 @@ Resources & actions:
 	registerTools(server)
 
 	if *stdioMode {
-		logger.Info("starting in stdio mode (no auth)")
+		if err := configureStdioAuth(server, cfg.GoogleScopes, logger); err != nil {
+			logger.Error("stdio authentication setup failed", "error", err)
+			os.Exit(1)
+		}
+		logger.Info("starting in stdio mode")
 		if err := server.Run(context.Background(), &mcp.StdioTransport{}); err != nil {
 			logger.Error("stdio server error", "error", err)
 			os.Exit(1)
@@ -154,7 +163,7 @@ Resources & actions:
 			"version": serverVersion,
 		}
 
-		db, err := sql.Open("sqlite", "data/gtm-tokens.db")
+		db, err := sql.Open("sqlite", tokenDBPath)
 		if err != nil {
 			status["status"] = "degraded"
 			status["token_store"] = "error: " + err.Error()
@@ -203,8 +212,12 @@ Resources & actions:
 	if oauthConfigured || saConfigured {
 		if oauthConfigured {
 			encryptionKey := auth.DeriveKey(cfg.JWTSecret)
+			if err := os.MkdirAll(filepath.Dir(tokenDBPath), 0o700); err != nil {
+				logger.Error("failed to create token store directory", "error", err)
+				os.Exit(1)
+			}
 			var err error
-			tokenStore, err = store.NewSQLiteTokenStore("data/gtm-tokens.db", encryptionKey)
+			tokenStore, err = store.NewSQLiteTokenStore(tokenDBPath, encryptionKey)
 			if err != nil {
 				logger.Error("failed to initialize sqlite token store", "error", err)
 				os.Exit(1)

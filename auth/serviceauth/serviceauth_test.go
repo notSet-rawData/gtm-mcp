@@ -6,7 +6,7 @@ import (
 	"testing"
 	"time"
 
-	"gtm-mcp-server/auth/serviceauth"
+	"github.com/notSet-rawData/gtm-mcp/auth/serviceauth"
 )
 
 func testSAJSON(t *testing.T) []byte {

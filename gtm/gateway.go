@@ -659,20 +659,19 @@ func routePing(ctx context.Context, gw GatewayInput) (*mcp.CallToolResult, any, 
 
 type AuthStatusOutput struct {
 	Authenticated bool   `json:"authenticated"`
+	Method        string `json:"method,omitempty"`
 	Message       string `json:"message"`
 }
 
 func routeAuthStatus(ctx context.Context, gw GatewayInput) (*mcp.CallToolResult, any, error) {
-	tokenInfo := getTokenInfoFromContext(ctx)
-	output := AuthStatusOutput{Authenticated: tokenInfo != nil}
-	if tokenInfo != nil {
+	method := requestAuth(ctx)
+	output := AuthStatusOutput{Authenticated: method != "", Method: string(method)}
+	if output.Authenticated {
 		output.Message = "You are authenticated and can access GTM data"
+	} else if IsLocalMode(ctx) {
+		output.Message = "Not authenticated. In stdio mode set GTM_SA_KEY_FILE (or GTM_SA_KEY_JSON) to a service account key with access to your GTM account."
 	} else {
 		output.Message = "Not authenticated. GTM tools will require authentication."
 	}
 	return nil, output, nil
-}
-
-func getTokenInfoFromContext(ctx context.Context) interface{} {
-	return getTokenInfo(ctx)
 }

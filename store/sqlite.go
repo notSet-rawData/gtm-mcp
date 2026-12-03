@@ -7,8 +7,8 @@ import (
 	"fmt"
 	"time"
 
+	"github.com/notSet-rawData/gtm-mcp/auth"
 	"golang.org/x/oauth2"
-	"gtm-mcp-server/auth"
 
 	_ "modernc.org/sqlite"
 )

@@ -9,7 +9,7 @@ import (
 	"strings"
 	"time"
 
-	"gtm-mcp-server/auth/serviceauth"
+	"github.com/notSet-rawData/gtm-mcp/auth/serviceauth"
 
 	"golang.org/x/oauth2"
 )
@@ -80,8 +80,7 @@ func Middleware(
 
 			if saProvider != nil && saValidator != nil && isLikelyJWT(accessToken) {
 				if saInfo, googleToken, err := tryServiceAccountToken(r.Context(), saProvider, saValidator, logger, accessToken); err == nil {
-					ctx := context.WithValue(r.Context(), GoogleTokenKey, googleToken)
-					ctx = context.WithValue(ctx, AuthMethodKey, AuthMethodServiceAccount)
+					ctx := WithServiceAccountToken(r.Context(), googleToken)
 					ctx = context.WithValue(ctx, SATokenInfoKey, saInfo)
 					ctx = context.WithValue(ctx, TokenStoreKey, store)
 					ctx = context.WithValue(ctx, GoogleProviderKey, google)
