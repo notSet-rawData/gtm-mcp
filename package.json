@@ -1,0 +1,36 @@
+{
+  "name": "@notset/gtm-mcp",
+  "version": "1.0.0",
+  "description": "Google Tag Manager MCP server for AI agents. Launcher that downloads and verifies the prebuilt Go binary.",
+  "bin": {
+    "gtm-mcp": "bin/run.js"
+  },
+  "files": [
+    "bin/run.js"
+  ],
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "google-tag-manager",
+    "gtm",
+    "ai-agents",
+    "cursor",
+    "claude"
+  ],
+  "author": "Raúl Fernández Molina <raul.fernandez@notset.es>",
+  "license": "BSD-3-Clause",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/notSet-rawData/gtm-mcp.git"
+  },
+  "homepage": "https://github.com/notSet-rawData/gtm-mcp#readme",
+  "bugs": {
+    "url": "https://github.com/notSet-rawData/gtm-mcp/issues"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

@@ -1,6 +1,6 @@
 version: 2
 
-project_name: gtm-mcp-server
+project_name: gtm-mcp
 
 before:
   hooks:
@@ -8,7 +8,7 @@ before:
 
 builds:
   - main: .
-    binary: gtm-mcp-server
+    binary: gtm-mcp
     env:
       - CGO_ENABLED=0
     goos:
@@ -21,6 +21,11 @@ builds:
     ldflags:
       - -s -w
 
+# Archive and checksum names carry NO version on purpose. The npm launcher
+# (bin/run.js) downloads from the release tagged with its own version and
+# expects these exact names:
+#   gtm-mcp_Linux_x86_64.tar.gz, gtm-mcp_Darwin_arm64.tar.gz, gtm-mcp_Windows_x86_64.zip, checksums.txt
+# If you change them, change bin/run.js too.
 archives:
   - formats:
       - tar.gz
@@ -28,7 +33,17 @@ archives:
       - goos: windows
         formats:
           - zip
-    name_template: "{{ .ProjectName }}_{{ .Version }}_{{ .Os }}_{{ .Arch }}"
+    name_template: >-
+      {{ .ProjectName }}_{{ title .Os }}_{{ if eq .Arch "amd64" }}x86_64{{ else }}{{ .Arch }}{{ end }}
+    # LICENSE ships in every archive: BSD-3-Clause requires the copyright notice
+    # to be reproduced with binary redistributions.
+    files:
+      - LICENSE
+      - README.md
+
+checksum:
+  name_template: "checksums.txt"
+  algorithm: sha256
 
 changelog:
   sort: asc

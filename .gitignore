@@ -13,8 +13,17 @@
 dist/
 go-sdk-main/
 
-# Binary
-gtm-mcp-server
+# Compiled binaries (never commit these; releases are built by GoReleaser)
+/gtm-mcp
+/gtm-mcp.exe
+/gtm-mcp-server
+/bin/gtm-mcp
+/bin/gtm-mcp.exe
+
+# Local runtime data (token store) and npm artifacts
+/data/
+node_modules/
+*.tgz
 
 # Deployment
 deploy.sh
@@ -36,9 +45,8 @@ docker-compose.yml
 # Generated PDFs & docs
 *.pdf
 
-# Node.js (used for PDF generation scripts)
+# Node.js (PDF generation scripts). package.json is tracked: it describes the npm launcher.
 node_modules/
-package.json
 package-lock.json
 generate-pdf.mjs
 
