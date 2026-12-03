@@ -1,7 +1,7 @@
 # 🚀 NotSet GTM MCP Server (Community Edition)
 
 [![Go Reference](https://pkg.go.dev/badge/github.com/notset-es/gtm-mcp-community.svg)](https://pkg.go.dev/github.com/notset-es/gtm-mcp-community)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+[![License: BSD-3-Clause](https://img.shields.io/badge/License-BSD_3--Clause-blue.svg)](https://opensource.org/licenses/BSD-3-Clause)
 
 The **NotSet GTM MCP Server** is a Model Context Protocol (MCP) gateway that gives your AI Agents (Cursor, Claude Desktop, Windsurf) superpower-level access to **Google Tag Manager**. 
 
@@ -108,4 +108,6 @@ This server acts as a single Gateway (`gtm` tool) to avoid blasting the MCP toke
 Found a bug? Want to wrap another Google API? PRs are welcome. Just try not to break the `auth` middleware; we like our secrets kept secret.
 
 ## 📄 License
-MIT License - See the [LICENSE](LICENSE) file for details. No warranty provided.
+BSD 3-Clause License - See the [LICENSE](LICENSE) file for details. No warranty provided.
+
+Originally based on [gtm-mcp-server](https://github.com/paolobietolini/gtm-mcp-server) by Paolo Bietolini (BSD 3-Clause). Substantially refactored and extended by Raúl Fernández Molina / NotSet.
