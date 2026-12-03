@@ -1,6 +1,5 @@
 # 🚀 NotSet GTM MCP Server (Community Edition)
 
-[![Go Reference](https://pkg.go.dev/badge/github.com/notset-es/gtm-mcp-community.svg)](https://pkg.go.dev/github.com/notset-es/gtm-mcp-community)
 [![License: BSD-3-Clause](https://img.shields.io/badge/License-BSD_3--Clause-blue.svg)](https://opensource.org/licenses/BSD-3-Clause)
 
 The **NotSet GTM MCP Server** is a Model Context Protocol (MCP) gateway that gives your AI Agents (Cursor, Claude Desktop, Windsurf) superpower-level access to **Google Tag Manager**. 
@@ -9,33 +8,48 @@ No more clicking through 50 menus to audit a dataLayer or configure tags. Let yo
 
 ---
 
-## ⚡ Quick Start (Zero Config)
+## ⚡ Quick Start
 
-Instead of forcing you to navigate Google Cloud's IAM maze to download a Service Account JSON, we've done the heavy lifting. You can connect your favorite AI agent instantly:
-
-### Option A: Local STDIO (Cursor, Windsurf, Claude CLI)
-Add a new MCP server in your IDE using our Node wrapper. We handle the OAuth routing securely via STDIO.
-```json
-{
-  "mcpServers": {
-    "gtm-community": {
-      "command": "npx",
-      "args": ["-y", "@notset/gtm-mcp-community"]
-    }
-  }
-}
-```
-
-### Option B: Remote SSE (Cloud AI, Glama, ChatGPT)
-If your AI operates in the browser or via cloud SSE, just point it to our endpoint.
+### Option A: Remote server (nothing to install)
+If your AI client supports remote MCP servers (Cursor, Claude, Windsurf, Glama, ChatGPT...), point it at the hosted endpoint. You sign in with Google in your browser (OAuth 2.1 with PKCE), so there are no keys to manage.
 ```text
-https://gtm-mcp.notset.es/sse
+https://gtm-mcp.notset.es
 ```
+
+### Option B: Local STDIO with a service account
+Runs on your machine and talks to GTM with a Google **service account**. (The MCP specification recommends that stdio servers read credentials from the environment instead of running an OAuth flow, and that is what this does.)
+
+1. Install the binary (needs Go 1.24+):
+   ```bash
+   go install github.com/notSet-rawData/gtm-mcp@latest
+   ```
+   It lands in `$(go env GOPATH)/bin`; make sure that folder is on your `PATH`, or use the absolute path below.
+2. In Google Cloud, enable the **Tag Manager API**, create a service account, and download its JSON key. Then add the service account's email as a user of your GTM account or container (Admin → User Management).
+3. Add the server to your MCP client:
+   ```json
+   {
+     "mcpServers": {
+       "gtm": {
+         "command": "gtm-mcp",
+         "args": ["-stdio"],
+         "env": { "GTM_SA_KEY_FILE": "/absolute/path/to/service-account.json" }
+       }
+     }
+   }
+   ```
+4. Ask your agent to run `auth_status`. It should report `authenticated: true` with method `service_account`.
+
+Use `GTM_SA_KEY_JSON` to pass the key inline instead of a file, and `GTM_SA_SUBJECT` for domain-wide delegation. Without a key the server still starts, but GTM tools answer "not authenticated" and `auth_status` tells you which variable is missing.
 
 ## 🔑 Authentication
-The NotSet GTM MCP Server automatically handles authentication. 
-- **Option A (NPX Wrapper):** It will launch a secure Google OAuth flow in your browser on first run.
-- **Option B (Source/Self-Hosted):** It natively respects the `GOOGLE_APPLICATION_CREDENTIALS` environment variable if you prefer to use a strict Service Account for your agents.
+
+| Mode | How it authenticates |
+| --- | --- |
+| Remote (hosted) | Google OAuth 2.1 with PKCE, in your browser |
+| Local `-stdio` | Service account from `GTM_SA_KEY_FILE` or `GTM_SA_KEY_JSON` (optional `GTM_SA_SUBJECT`) |
+| Self-hosted HTTP | OAuth: set `BASE_URL`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` and `JWT_SECRET`. Service-account bearer tokens are also accepted when the `GTM_SA_*` variables and `GTM_ALLOWED_SA_EMAILS` are set |
+
+In self-hosted OAuth mode the server keeps encrypted tokens in `data/gtm-tokens.db`, relative to the working directory; the folder is created on startup.
 
 ---
 
@@ -51,7 +65,7 @@ If you are a serious Data Agency, an Enterprise, or just someone who hates re-au
 | **GA4 Capabilities** | ❌ None | ✅ Full Access |
 | **GTM ↔ GA4 Cross-Audit** | ❌ None | ✅ Automated Gap Analysis & Orphan Detection |
 | **Property Replication** | ❌ None | ✅ 1-Click Clone GA4 Configurations |
-| **Connection Method** | Local STDIO & Cloud SSE | Local, Cloud, & M2M Proxy |
+| **Connection Method** | Local STDIO & Remote (Streamable HTTP) | Local, Cloud, & M2M Proxy |
 | **Secure Token Storage** | ❌ Volatile ephemeral | ✅ Zero Trust at Rest (AES-256-GCM) |
 | **Agent Autonomy** | Good for punctual tasks | Uninterrupted 24/7 background CRONs |
 | **Multi-layer Governance**| ❌ None | ✅ Centralized Dashboard (Team Management) |
@@ -74,16 +88,15 @@ Once connected, try asking your agent:
 
 ## 🏎️ Building from Source (For Gophers)
 
-Are you paranoid? Good. You should be. Here is how you build the server yourself instead of trusting our NPX wrapper:
+Are you paranoid? Good. You should be. Here is how you build the server yourself instead of trusting a prebuilt binary:
 
 ```bash
-git clone https://github.com/notset-es/gtm-mcp-community
-cd gtm-mcp-community
-go mod tidy
-go build -o gtm-mcp main.go
+git clone https://github.com/notSet-rawData/gtm-mcp
+cd gtm-mcp
+go build -o gtm-mcp .
 
-# Run locally in stdio mode (Bring Your Own Service Account allowed if you want!)
-./gtm-mcp -stdio
+# Run locally in stdio mode with a service account
+GTM_SA_KEY_FILE=/path/to/service-account.json ./gtm-mcp -stdio
 ```
 
 ## 🧠 Capabilities (Tools Ref)
