@@ -19,7 +19,7 @@ https://gtm-mcp.notset.es
 ### Option B: Local STDIO with a service account
 Runs on your machine and talks to GTM with a Google **service account**. (The MCP specification recommends that stdio servers read credentials from the environment instead of running an OAuth flow, and that is what this does.)
 
-1. Install the binary (needs Go 1.24+):
+1. Install the binary (needs Go 1.24+), or skip this step and use `npx` in step 3:
    ```bash
    go install github.com/notSet-rawData/gtm-mcp@latest
    ```
@@ -32,6 +32,18 @@ Runs on your machine and talks to GTM with a Google **service account**. (The MC
        "gtm": {
          "command": "gtm-mcp",
          "args": ["-stdio"],
+         "env": { "GTM_SA_KEY_FILE": "/absolute/path/to/service-account.json" }
+       }
+     }
+   }
+   ```
+   No Go toolchain? Use the npm launcher instead (Node 18+). It downloads the release binary for your platform, verifies its SHA-256 checksum against the release's `checksums.txt`, caches it, and runs it:
+   ```json
+   {
+     "mcpServers": {
+       "gtm": {
+         "command": "npx",
+         "args": ["-y", "@notset/gtm-mcp", "-stdio"],
          "env": { "GTM_SA_KEY_FILE": "/absolute/path/to/service-account.json" }
        }
      }
